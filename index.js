@@ -258,12 +258,20 @@ app.post("/events/:id/join", verifyToken, async (req, res) => {
   }
 });
 
-app.get("/events/:id/joined", verifyToken, async (req, res) => {
-  const found = await joinsCollection.findOne({
-    eventId: req.params.id,
-    userEmail: req.user.email,
-  });
-  res.send({ joined: !!found });
+app.get("/events/:id/joined", verifyToken, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidId(id)) {
+      return res.status(400).send({ message: "Invalid event id" });
+    }
+    const found = await joinsCollection.findOne({
+      eventId: id,
+      userEmail: req.user.email,
+    });
+    res.send({ joined: !!found });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/my-joined-events", verifyToken, async (req, res) => {

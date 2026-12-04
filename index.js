@@ -274,22 +274,28 @@ app.get("/events/:id/joined", verifyToken, async (req, res, next) => {
   }
 });
 
-app.get("/my-joined-events", verifyToken, async (req, res) => {
-  const joins = await joinsCollection
-    .find({ userEmail: req.user.email })
-    .toArray();
-  const ids = joins.map((j) => new ObjectId(j.eventId));
-  const events = await eventsCollection
-    .find({ _id: { $in: ids } })
-    .sort({ eventDate: 1 })
-    .toArray();
+app.get("/my-joined-events", verifyToken, async (req, res, next) => {
+  try {
+    const joins = await joinsCollection
+      .find({ userEmail: req.user.email })
+      .toArray();
+    const ids = joins
+      .filter((j) => isValidId(j.eventId))
+      .map((j) => new ObjectId(j.eventId));
+    const events = await eventsCollection
+      .find({ _id: { $in: ids } })
+      .sort({ eventDate: 1 })
+      .toArray();
 
-  const joinedAtMap = Object.fromEntries(
-    joins.map((j) => [j.eventId, j.joinedAt]),
-  );
-  res.send(
-    events.map((e) => ({ ...e, joinedAt: joinedAtMap[e._id.toString()] })),
-  );
+    const joinedAtMap = Object.fromEntries(
+      joins.map((j) => [j.eventId, j.joinedAt]),
+    );
+    res.send(
+      events.map((e) => ({ ...e, joinedAt: joinedAtMap[e._id.toString()] })),
+    );
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Start server locally

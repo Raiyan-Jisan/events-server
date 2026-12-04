@@ -297,6 +297,15 @@ app.get("/my-joined-events", verifyToken, async (req, res, next) => {
     next(error);
   }
 });
+// Public: number of people who joined an event
+app.get("/events/:id/participants", async (req, res) => {
+  const { id } = req.params;
+  if (!isValidId(id)) {
+    return res.status(400).send({ message: "Invalid event id" });
+  }
+  const count = await joinsCollection.countDocuments({ eventId: id });
+  res.send({ count });
+});
 
 // Start server locally
 if (process.env.NODE_ENV !== "production") {

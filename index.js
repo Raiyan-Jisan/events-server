@@ -158,6 +158,26 @@ app.get("/events/:id", async (req, res) => {
   res.send(event);
 });
 
+// Public: live platform numbers for the home page
+app.get("/stats", async (req, res) => {
+  const today = todayInDhaka();
+
+  const [upcomingEvents, totalEvents, totalJoins, volunteers] =
+    await Promise.all([
+      eventsCollection.countDocuments({ eventDate: { $gte: today } }),
+      eventsCollection.countDocuments(),
+      joinsCollection.countDocuments(),
+      joinsCollection.distinct("userEmail"),
+    ]);
+
+  res.send({
+    upcomingEvents,
+    totalEvents,
+    totalJoins,
+    volunteers: volunteers.length,
+  });
+});
+
 // Create event (protected)
 app.post("/events", verifyToken, async (req, res) => {
   const error = validateEvent(req.body);
@@ -296,6 +316,7 @@ app.get("/my-joined-events", verifyToken, async (req, res, next) => {
     next(error);
   }
 });
+
 // Public: number of people who joined an event
 app.get("/events/:id/participants", async (req, res) => {
   const { id } = req.params;
@@ -312,25 +333,6 @@ app.delete("/events/:id/join", verifyToken, async (req, res) => {
   if (!isValidId(id)) {
     return res.status(400).send({ message: "Invalid event id" });
   }
-  // Public: live platform numbers for the home page
-app.get("/stats", async (req, res) => {
-  const today = todayInDhaka();
-
-  const [upcomingEvents, totalEvents, totalJoins, volunteers] =
-    await Promise.all([
-      eventsCollection.countDocuments({ eventDate: { $gte: today } }),
-      eventsCollection.countDocuments(),
-      joinsCollection.countDocuments(),
-      joinsCollection.distinct("userEmail"),
-    ]);
-
-  res.send({
-    upcomingEvents,
-    totalEvents,
-    totalJoins,
-    volunteers: volunteers.length,
-  });
-});
 
   const result = await joinsCollection.deleteOne({
     eventId: id,

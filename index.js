@@ -307,6 +307,24 @@ app.get("/events/:id/participants", async (req, res) => {
   res.send({ count });
 });
 
+// Leave an event the user has joined
+app.delete("/events/:id/join", verifyToken, async (req, res) => {
+  const { id } = req.params;
+  if (!isValidId(id)) {
+    return res.status(400).send({ message: "Invalid event id" });
+  }
+
+  const result = await joinsCollection.deleteOne({
+    eventId: id,
+    userEmail: req.user.email,
+  });
+
+  if (result.deletedCount === 0) {
+    return res.status(404).send({ message: "You have not joined this event" });
+  }
+  res.send(result);
+});
+
 // Start server locally
 if (process.env.NODE_ENV !== "production") {
   app.listen(port, () => {

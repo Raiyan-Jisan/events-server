@@ -163,7 +163,6 @@ app.post("/events", verifyToken, async (req, res) => {
   const error = validateEvent(req.body);
   if (error) return res.status(400).send({ message: error });
 
-  // Derive creator identity from verified token rather than client body
   const newEvent = {
     ...pickEventFields(req.body),
     creatorEmail: req.user.email,
@@ -313,6 +312,25 @@ app.delete("/events/:id/join", verifyToken, async (req, res) => {
   if (!isValidId(id)) {
     return res.status(400).send({ message: "Invalid event id" });
   }
+  // Public: live platform numbers for the home page
+app.get("/stats", async (req, res) => {
+  const today = todayInDhaka();
+
+  const [upcomingEvents, totalEvents, totalJoins, volunteers] =
+    await Promise.all([
+      eventsCollection.countDocuments({ eventDate: { $gte: today } }),
+      eventsCollection.countDocuments(),
+      joinsCollection.countDocuments(),
+      joinsCollection.distinct("userEmail"),
+    ]);
+
+  res.send({
+    upcomingEvents,
+    totalEvents,
+    totalJoins,
+    volunteers: volunteers.length,
+  });
+});
 
   const result = await joinsCollection.deleteOne({
     eventId: id,

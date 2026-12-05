@@ -1,20 +1,29 @@
-# Sohojog
+# Sohojog Server
 
-A community service event platform built with Next.js, Better Auth, and MongoDB.
+REST API for Sohojog, a community platform for social service events. Built with Express.js and MongoDB, protected with JWT verification (BetterAuth JWKS).
 
-- **Live Site:** https://sohojog-events.vercel.app
-- **Server API:** https://sohojog-events-server.vercel.app
+**Live API:** https://sohojog-events-server.vercel.app
+**Client repository:** https://github.com/Raiyan-Jisan/events-client
 
-## Features
+## API Routes
 
-- Email/password and GitHub login with Better Auth and JWT
-- Browse upcoming events with type filter, search, and details page
-- Create new events and edit or delete your own events
-- Join or leave events and view joined events sorted by date
-- Light/dark theme toggle, loading skeletons, and profile update
+| Method | Route | Access | Description |
+|---|---|---|---|
+| GET | `/events` | Public | Upcoming events (`limit`, `type`, `search`) |
+| GET | `/events/:id` | Public | Single event details |
+| GET | `/events/:id/participants` | Public | Number of people who joined |
+| GET | `/stats` | Public | Live platform numbers |
+| POST | `/events` | JWT | Create an event |
+| GET | `/my-events` | JWT | Events created by the user |
+| PUT | `/events/:id` | JWT, owner only | Update an event |
+| DELETE | `/events/:id` | JWT, owner only | Delete an event |
+| POST | `/events/:id/join` | JWT | Join an event |
+| DELETE | `/events/:id/join` | JWT | Leave an event |
+| GET | `/events/:id/joined` | JWT | Check if the user joined |
+| GET | `/my-joined-events` | JWT | Joined events sorted by date |
 
 ## Run Locally
 
-```bash
-npm install
-npm run dev
+1. Run `npm install`
+2. Create a `.env` file with `MONGODB_URI` and `CLIENT_URL`
+3. Run `npm run dev`
